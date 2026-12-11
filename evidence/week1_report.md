@@ -12,7 +12,7 @@
 - **Thư mục bằng chứng (Evidence):** `evidence/`
 - **Danh sách Commit trong Tuần 1:**
   - `f0d5f34` (`Initial commit`): Khởi tạo repository và file `README.md`.
-  - `[Điền mã commit 7 ký tự sau khi upload]` (`Add week 1 report & evidence`): Tạo thư mục `evidence/`, cập nhật báo cáo chi tiết Tuần 1, AI Usage Log và ảnh bằng chứng tính tay.
+  - `91a2135` (`Add week 1 report & evidence`): Tạo thư mục `evidence/`, cập nhật báo cáo chi tiết Tuần 1, AI Usage Log và ảnh bằng chứng tính tay.
 
 ### 2. Công việc đã làm & Số giờ thực hiện của từng thành viên (Tuần 1)
 - **Thành viên 1 – Hoàng Trần Minh Trí (MSSV: 25110068) – Tổng thời gian: 2 giờ**
