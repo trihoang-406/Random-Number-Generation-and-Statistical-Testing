@@ -12,7 +12,7 @@
 - **Thư mục bằng chứng (Evidence):** `evidence/`
 - **Danh sách Commit trong Tuần 1:**
   - `f0d5f34` (`Initial commit`): Khởi tạo repository và file `README.md`.
-  - `91a2135` (`Add week 1 report & evidence`): Tạo thư mục `evidence/`, cập nhật báo cáo chi tiết Tuần 1, AI Usage Log và ảnh bằng chứng tính tay.
+  - `[Điền mã commit 7 ký tự sau khi upload]` (`Add week 1 report & evidence`): Tạo thư mục `evidence/`, cập nhật báo cáo chi tiết Tuần 1, AI Usage Log và ảnh bằng chứng tính tay.
 
 ### 2. Công việc đã làm & Số giờ thực hiện của từng thành viên (Tuần 1)
 - **Thành viên 1 – Hoàng Trần Minh Trí (MSSV: 25110068) – Tổng thời gian: 2 giờ**
@@ -27,16 +27,17 @@
   - Hoàn thiện định dạng báo cáo Markdown và chuẩn bị kế hoạch phân chia module code C++ cho Tuần 2.
 
 ### 3. Kế hoạch triển khai Tuần 2 (Week 2 Plan – Core Implementation)
-Bám sát yêu cầu Tuần 2 (*Core implementation*), nhóm phân chia lộ trình thực hiện thành 5 đầu việc chính:
+Bám sát đúng trọng tâm Rubric Tuần 2 (*Core implementation*), nhóm tinh gọn khối lượng lập trình để tập trung vào độ chính xác của thuật toán cốt lõi, kiểm thử đối chiếu và giải thích chi tiết (dành phần Serial/Pairs Test, benchmark dữ liệu lớn và vẽ biểu đồ cho Tuần 3):
+
 1. **Cài đặt thuật toán & cấu trúc dữ liệu cốt lõi (Core algorithm/structure running):**
-   - Thành viên 1 cài đặt module sinh số (`generators`): bộ sinh LCG (hỗ trợ cả tham số chuẩn Knuth và tham số kém) và hàm chuẩn hóa về đoạn `[0, 1)`, cùng bài kiểm định Chi-Square Uniformity Test.
-   - Thành viên 2 cài đặt bộ sinh đối chứng Modern PRNG (`std::mt19937` / `xorshift32`), bài kiểm định Serial/Pairs Test và chương trình chạy chính (`main.cpp`).
+   - **Thành viên 1 (Hoàng Trần Minh Trí):** Cài đặt bộ sinh số LCG (`lcg_generate`) sử dụng `uint64_t` chống tràn bit, chuẩn hóa về đoạn `[0, 1)` lưu vào `std::vector<double>`, và viết hàm kiểm định độ đồng đều **Chi-Square Uniformity Test** dùng mảng đếm tần suất `std::vector<int>`.
+   - **Thành viên 2 (Trần Trương Trung Hiếu):** Cài đặt hàm gọi bộ sinh số hiện đại đối chứng (**Modern PRNG** dùng `std::mt19937` hoặc `xorshift32`), xử lý các trường hợp biên cơ bản (`N <= 0`, `m <= 0`, hạt giống `seed = 0`) và ghép luồng chạy chính trong `main.cpp`.
 2. **Kiểm thử đơn vị đối chiếu tính tay (Unit tests reproducing Week-1 hand trace):**
-   - Viết hàm unit test chạy với đúng bộ tham số nhỏ ở Tuần 1 (`a = 5, c = 3, m = 8, X0 = 1, N = 6`) và tự động kiểm tra kết quả đầu ra phải khớp 100% với dãy số và chỉ số Chi-Square (`0.0` - PASS) đã tính tay.
+   - Viết bộ unit test (sử dụng `assert` hoặc hàm kiểm tra tự động) chạy lại đúng ví dụ tính tay 6 phần tử ở Tuần 1 (`a = 5, c = 3, m = 8, X0 = 1, N = 6`), xác nhận chương trình xuất ra chính xác dãy `[0.000, 0.375, 0.250, 0.625, 0.500, 0.875]` và điểm thống kê `Chi-Square = 0.0` (PASS).
 3. **Bản nháp phân tích độ phức tạp (First complexity derivation draft):**
-   - Lập công thức đánh giá độ phức tạp thời gian (Time Complexity: `O(N)` cho sinh số và kiểm định) và không gian (Space Complexity: `O(N + k^2)`), kèm ước tính lý thuyết chu kỳ cực đại của LCG theo định lý Hull-Dobell.
+   - Hoàn thành bản nháp phân tích độ phức tạp thời gian `O(N)` cho thao tác sinh chuỗi và đếm tần suất vào giỏ, cùng độ phức tạp không gian `O(N + k)` của mảng lưu trữ.
 4. **Rà soát & ghi nhận sai sót của AI (AI error/change log):**
-   - Kiểm tra chéo toàn bộ mã nguồn và giải thích do AI hỗ trợ; ghi nhận lại ít nhất 1 trường hợp AI đưa ra kết quả sai, thiếu sót (ví dụ: nhầm lẫn giữa các hàm PRNG có sẵn hoặc thiếu xử lý trường hợp biên chia cho 0 / tràn bit) và nêu rõ cách nhóm phát hiện, sửa lỗi.
+   - Kiểm tra chéo toàn bộ code C++ do AI hỗ trợ và ghi nhận lại ít nhất 1 chỗ AI viết sai/thiếu sót (ví dụ: AI quên ép kiểu `static_cast<double>` khi chia `X[n] / m` gây ra lỗi chia lấy nguyên toàn ra `0.0`, hoặc AI xếp nhầm `rand()` vào nhóm Modern PRNG) kèm cách nhóm phát hiện và sửa lỗi.
 ## Phần 1: Nội Dung Chung Của Nhóm (Required Evidence)
 ### 1. Phát biểu lại bài toán (Problem Restated in Own Words)
 Đối với đề tài này và dựa vào câu nói nổi tiếng của Donald Knuth:"Các số ngẫu nhiên không nên được tạo ra bằng một phương pháp chọn ngẫu nhiên", nhóm hiểu rằng đề tài yêu cầu nhóm cài đặt và đánh giá chất lượng của bộ sinh số giả ngẫu nhiên (PRNG) thay vì phụ thuộc mù quáng vào các hàm có sẵn. Cụ thể, hệ thống cần giải quyết 3 mục tiêu cốt lõi:
