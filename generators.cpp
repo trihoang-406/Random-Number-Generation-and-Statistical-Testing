@@ -1,12 +1,16 @@
 #include "generators.h"
 #include <random>
+#include <cstdint>
 using namespace std;
-vector<long long> generateLCG(long long seed, int N, long long a, long long c, long long m) {
-    vector<long long> result;
-    long long currentnum = seed;
+
+vector<uint64_t> generateLCG(uint64_t x0, int N,uint64_t a, uint64_t c, uint64_t m) {
+    vector<uint64_t> result;
+    uint64_t currentnum = x0;
     for (int i = 0; i < N; i++) {
         currentnum = (a * currentnum + c)%m;
         result.push_back(currentnum);
     }
     return result;
 }
+
+//Hiếu bắt đầu viết hàm generateModernPRNG ở đây
