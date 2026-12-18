@@ -23,4 +23,5 @@ vector<uint64_t> generateModernPRNG(uint64_t seed, int N) {
     {
         result.push_back(static_cast<double>(generator()) * INV_2POW64);
     }
+    return result;
 }
