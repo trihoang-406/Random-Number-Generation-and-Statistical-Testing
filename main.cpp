@@ -3,7 +3,9 @@
 #include <cmath>
 #include "generators.h"
 #include "stat_tests.h"
-
+#include <cstdint>
+#include <cassert>
+#include <limits>
 using namespace std;
 
 double getCriticalValue(int df) {
@@ -12,6 +14,10 @@ double getCriticalValue(int df) {
     return df * std::pow(term, 3);
 }  // hàm get critical value này nhóm đã nhờ Gemini 4 Hydrogen trợ giúp trong cả code và cả tính toán ở hàm này.
 
+// Helper: chi2 hợp lệ để so sánh (loại sentinel -1.0 và NaN)
+static inline bool isValidChi2(double x) {
+    return x >= 0.0 && std::isfinite(x);
+}
 int main () {
     // Test của MSSV: 25110068 , Tê: Hoàng Trần Minh Trí đã handtrace trong phần teachback của báo cáo tuần 1
     int numBuckets = 2;
@@ -43,4 +49,169 @@ int main () {
     }
     cout << endl;
     
+    // Test của MSSV: 25110021 , Tên: Trần Trương Trung Hiếu đã handtrace trong phần teachback của báo cáo tuần 1
+
+    {
+        cout << "\n[TEST 1 — Hand-trace Week-1 serialPairsTest]\n";
+
+        const uint64_t A = 5, C = 3, M = 8, X0 = 1;
+        const int N = 6;
+        const int K = 2;
+
+        vector<uint64_t> lcg_data = generateLCG(A, C, M, X0, N);
+
+        cout << "  raw data: ";
+        for (auto v : lcg_data) cout << v << " ";
+        cout << "\n";
+
+        // Verify raw data khớp hand-trace trước khi assert chi2
+        const vector<uint64_t> expected_raw = {0, 3, 2, 5, 4, 7};
+        assert(lcg_data.size() == expected_raw.size());
+        for (size_t i = 0; i < expected_raw.size(); ++i) {
+            assert(lcg_data[i] == expected_raw[i]);
+        }
+        cout << "  ✓ Raw LCG khớp hand-trace: [0, 3, 2, 5, 4, 7]\n";
+
+        double chi2 = serialPairsTest(lcg_data, M, K);
+
+        // BẪY 1: check invalid TRƯỚC khi so crit
+        if (!isValidChi2(chi2)) {
+            cout << "  serialPairsTest trả -1.0 (input không hợp lệ) — SKIP\n";
+            return 1;
+        }
+
+        double crit = getCriticalValue(K * K - 1);  // df = 3
+
+        cout << "  chi2 = " << chi2 << " (kỳ vọng = 2.2)\n";
+        cout << "  crit(df=3, α=0.05) ≈ " << crit << "\n";
+        cout << "  → " << (chi2 <= crit ? "PASS" : "FAIL") << "\n";
+
+        // Assert CHÍNH XÁC vì là hand-trace
+        assert(std::fabs(chi2 - 2.2) < 1e-9);
+        assert(chi2 <= crit);
+    }
+
+    // ================================================================
+    // TEST 2 — generateModernPRNG: determinism + range + mean
+    // ================================================================
+    {
+        cout << "\n[TEST 2 — Modern PRNG properties]\n";
+
+        const int N = 10000;
+        const uint64_t SEED = 12345;
+
+        auto mt1 = generateModernPRNG(SEED, N);
+        auto mt2 = generateModernPRNG(SEED, N);
+
+        // 2a. Size + determinism
+        assert(mt1.size() == static_cast<size_t>(N));
+        for (int i = 0; i < N; ++i) assert(mt1[i] == mt2[i]);
+        cout << "  ✓ 2a. Determinism: cùng seed → cùng chuỗi\n";
+
+        // 2b. Mean chuẩn hóa ≈ 0.5
+        //     sum ≈ N · (2^64−1)/2 → mean_norm = sum/N/2^64 ≈ 0.5
+        long double sum = 0;
+        for (auto v : mt1) sum += static_cast<long double>(v);
+
+        // 2^64 chính xác qua ldexp (tránh literal tròn trên MSVC)
+        const long double TWO_POW_64 = std::ldexp(1.0L, 64);
+        long double mean_norm = sum / static_cast<long double>(N) / TWO_POW_64;
+
+        cout << "  ✓ 2b. mean_norm = " << static_cast<double>(mean_norm)
+             << " (kỳ vọng ≈ 0.5)\n";
+        // ±3σ cho N=10^4: ±0.0087 → nới [0.48, 0.52]
+        assert(mean_norm > 0.48L && mean_norm < 0.52L);
+    }
+
+    // ================================================================
+    // TEST 3 — serialPairsTest trên Modern PRNG, N lớn
+    // ================================================================
+    {
+        cout << "\n[TEST 3 — serialPairsTest N=10000, k=10 trên mt19937_64]\n";
+
+        const int N = 10000;
+        const int K = 10;
+        auto mt = generateModernPRNG(12345, N);
+
+        // BẪY: dùng UINT64_MAX (2^64−1), KHÔNG phải 1ULL<<64 (UB)
+        double chi2 = serialPairsTest(mt, UINT64_MAX, K);
+
+        if (!isValidChi2(chi2)) {
+            cout << "   SKIP — input không hợp lệ\n";
+            return 1;
+        }
+
+        double crit = getCriticalValue(K * K - 1);  // df = 99
+
+        cout << "  chi2 = " << chi2 << "\n";
+        cout << "  crit(df=99, α=0.05) ≈ " << crit << "\n";
+        cout << "  → " << (chi2 <= crit ? "PASS" : "FAIL") << "\n";
+
+        assert(chi2 <= crit);
+    }
+
+    // ================================================================
+    // TEST 4 — Edge cases (Rubric Tuần 2 bắt buộc)
+    // ================================================================
+    {
+        cout << "\n[TEST 4 — Edge cases]\n";
+
+        // 4a. N ≤ 0 → vector rỗng
+        assert(generateModernPRNG(12345,   0).empty());
+        assert(generateModernPRNG(12345,  -5).empty());
+        assert(generateModernPRNG(12345, -100).empty());
+        cout << "  ✓ 4a. N ≤ 0 → vector rỗng\n";
+
+        // 4b. seed = 0: mt19937_64 KHÔNG degenerate
+        auto z = generateModernPRNG(0, 100);
+        assert(z.size() == 100);
+        bool any_nonzero = false;
+        for (auto v : z) if (v != 0) { any_nonzero = true; break; }
+        assert(any_nonzero);
+        cout << "  ✓ 4b. seed = 0 không degenerate\n";
+
+        // 4c. serialPairsTest — input không hợp lệ → -1.0
+        vector<uint64_t> v_empty;
+        vector<uint64_t> v_one   = {123};
+        vector<uint64_t> v_two   = {123, 456};
+
+        assert(serialPairsTest(v_empty, UINT64_MAX, 10) == -1.0);
+        assert(serialPairsTest(v_one,   UINT64_MAX, 10) == -1.0);
+        assert(serialPairsTest(v_two,   UINT64_MAX,  0) == -1.0);
+        cout << "  ✓ 4c. Input không hợp lệ → -1.0\n";
+    }
+
+    // ================================================================
+    // TEST 5 — Đối chứng LCG Knuth vs Modern PRNG
+    // ================================================================
+    {
+        cout << "\n[TEST 5 — LCG Knuth vs Modern PRNG (N=10000, k=10)]\n";
+
+        const int N = 10000;
+        const int K = 10;
+        const uint64_t M32 = 1ULL << 32;
+
+        auto lcg_knuth = generateLCG(1664525, 1013904223, M32, 12345, N);
+        auto mt_ref    = generateModernPRNG(12345, N);
+
+        double chi2_lcg = serialPairsTest(lcg_knuth, M32,        K);
+        double chi2_mt  = serialPairsTest(mt_ref,    UINT64_MAX, K);
+        double crit     = getCriticalValue(K * K - 1);
+
+        if (!isValidChi2(chi2_lcg) || !isValidChi2(chi2_mt)) {
+            cout << "  SKIP — input không hợp lệ\n";
+            return 1;
+        }
+
+        cout << "  LCG Knuth   : chi2 = " << chi2_lcg
+             << " → " << (chi2_lcg <= crit ? "PASS" : "FAIL") << "\n";
+        cout << "  Modern PRNG : chi2 = " << chi2_mt
+             << " → " << (chi2_mt <= crit ? "PASS" : "FAIL") << "\n";
+        cout << "  crit(df=99, α=0.05) ≈ " << crit << "\n";
+
+        assert(chi2_lcg <= crit);
+        assert(chi2_mt  <= crit);
+    }
+    cout << "\n=== TẤT CẢ TEST TV2 (MSSV 25110021) PASS ===\n";
+    return 0;
 }
