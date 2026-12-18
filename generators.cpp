@@ -14,7 +14,7 @@ vector<uint64_t> generateLCG(uint64_t x0, int N,uint64_t a, uint64_t c, uint64_t
 }
 
 //Hiếu bắt đầu viết hàm generateModernPRNG ở đây
-vector<uint64_t> generateModernPRNG(uint64_t seed, int N) {
+vector<uint64_t> generateModernPRNG(unsigned int seed, int N) {
     vector<uint64_t> result;
     if (N <= 0) return result;
     mt19937_64 generator(seed);
