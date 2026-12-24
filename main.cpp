@@ -263,4 +263,29 @@ int main () {
             << ms_serial << "\n";
         }
     }
+    // Hàm in dữ liệu tần suất 16 buckets để vẽ histogram, theo dõi số lượng phần tử rơi vào từng bucket
+    {
+        const int N_HIST = 10000;
+        const int K_HIST = 16;
+        const uint64_t M32 = 1ULL << 32;
+
+        auto printBuckets = [&](const char* name, const vector<uint64_t>& data, uint64_t m) {
+            vector<int> counts(K_HIST, 0);
+            for (uint64_t x : data) {
+                int b = static_cast<int>((static_cast<long double>(x) / static_cast<long double>(m)) * K_HIST);
+                if (b >= K_HIST) b = K_HIST - 1;
+                counts[b]++;
+            }
+            cout << name << ": ";
+            for (int c : counts) cout << c << " ";
+            cout << "\n";
+        };
+
+        cout << "\n[HISTOGRAM DATA - N=10000, k=16]\n";
+        printBuckets("LCG_Knuth", generateLCG(12345, N_HIST, 1664525, 1013904223, M32), M32);
+        printBuckets("MT64",      generateModernPRNG(12345, N_HIST), UINT64_MAX);
+        printBuckets("RANDU",     generateLCG(1, N_HIST, 4, 2, 16), 16);
+    }
+
+    return 0;
 }
