@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cassert>
 #include <limits>
+#include <chrono>
 using namespace std;
 
 double getCriticalValue(int df) {
@@ -232,5 +233,34 @@ int main () {
         cout << "RANDU TEST PASSED" << endl;
     } else {
         cout << "RANDU TEST FAILED" << endl;
+    }
+    // BENCHMARK — Đo thời gian thực thi cho phân tích độ phức tạp O(N)(Phần này nhóm dùng code do Gemini 4 Helium generate ra để có thể theo dõi thời gian chạy của các hàm)
+    {
+    cout << "\n[BENCHMARK - O(N) Analysis]\n";
+    const uint64_t M32 = 1ULL << 32;
+    vector<int> Ns = {1000, 10000, 100000, 1000000};
+    cout << "N,LCG_ms,MT64_ms,Chi2_ms,Serial_ms\n";
+    for (int n : Ns) {
+        auto t0 = chrono::high_resolution_clock::now();
+        auto data_lcg = generateLCG(12345, n, 1664525, 1013904223, M32);
+        auto t1 = chrono::high_resolution_clock::now();
+        auto data_mt = generateModernPRNG(12345, n);
+        auto t2 = chrono::high_resolution_clock::now();
+        chiSquareTest(data_lcg, M32, 16);
+        auto t3 = chrono::high_resolution_clock::now();
+        serialPairsTest(data_lcg, M32, 4);
+        auto t4 = chrono::high_resolution_clock::now();
+
+        double ms_lcg    = chrono::duration<double, milli>(t1 - t0).count();
+        double ms_mt     = chrono::duration<double, milli>(t2 - t1).count();
+        double ms_chi2   = chrono::duration<double, milli>(t3 - t2).count();
+        double ms_serial = chrono::duration<double, milli>(t4 - t3).count();
+
+        cout << n << ","
+            << ms_lcg << ","
+            << ms_mt << ","
+            << ms_chi2 << ","
+            << ms_serial << "\n";
+        }
     }
 }
