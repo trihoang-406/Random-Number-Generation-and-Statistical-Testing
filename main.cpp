@@ -21,30 +21,32 @@ static inline bool isValidChi2(double x) {
 }
 int main () {
     // Test của MSSV: 25110068 , Tên: Hoàng Trần Minh Trí đã handtrace trong phần teachback của báo cáo tuần 1
-    int numBuckets = 2;
+   int numBuckets = 2;
     vector<uint64_t> lcgdata = generateLCG(2,6,3,1,6);
     vector<uint64_t> lcgdata1 = generateModernPRNG(2,6);
     double result = chiSquareTest(lcgdata,6,numBuckets);
     double result1 = chiSquareTest(lcgdata1,UINT64_MAX,numBuckets);
     double resultSerialPairs = serialPairsTest(lcgdata,6,numBuckets);
+    double resultSerialPairs1 = serialPairsTest(lcgdata1,UINT64_MAX,numBuckets);
     double crit = getCriticalValue(numBuckets - 1);
+    double critSerial = getCriticalValue(numBuckets * numBuckets - 1);
     for (int i = 0; i < lcgdata.size(); i++) {
         cout << lcgdata[i] << " ";
     }
     cout << endl;
-    if (result <= crit && result > -1 && resultSerialPairs <= crit) {
-        cout << "PASS CHI-SQUARE" << endl;
+    if (result <= crit && result > -1 && resultSerialPairs <= critSerial && resultSerialPairs > -1) {
+        cout << "PASSED" << endl;
     } else {
-        cout << "FAIL CHI-SQUARE" << endl;
+        cout << "FAILED" << endl;
     }
     for (int i = 0; i < lcgdata1.size(); i++) {
         cout << lcgdata1[i] << " ";
     }
     cout << endl;    
-    if (result1 <= crit && result1 > -1) {
-        cout << "PASS CHI-SQUARE" << endl;
+    if (result1 <= crit && result1 > -1 && resultSerialPairs1 <= critSerial && resultSerialPairs1 > -1) {
+        cout << "PASSED" << endl;
     } else {
-        cout << "FAIL CHI-SQUARE" << endl;
+        cout << "FAILED" << endl;
     }
 
     //Test case phần handtrace ở mục 3 ở week1_report.md của nhóm
@@ -52,15 +54,16 @@ int main () {
     vector<uint64_t> lcgdata2 = generateLCG(1,6,5,3,8); 
     double result2 = chiSquareTest(lcgdata2,8,numBuckets2);
     double crit2 = getCriticalValue(numBuckets2 - 1);
-    double resultSerialPairs2 = serialPairsTest(lcgdata2,6,numBuckets);
+    double resultSerialPairs2 = serialPairsTest(lcgdata2,8,numBuckets2);
+    double critSerial2 = getCriticalValue(numBuckets2*numBuckets2 - 1);
     for (int i = 0; i < lcgdata2.size(); i++) {
         cout << lcgdata2[i] << " ";
     }
     cout << endl;
-    if (result2 <= crit2 && result2 > -1 && resultSerialPairs2 <= crit2) {
-        cout << "PASS CHI-SQUARE" << endl;
+    if (result2 <= crit2 && result2 > -1 && resultSerialPairs2 <= critSerial2 && resultSerialPairs2 > -1) {
+        cout << "PASSED" << endl;
     } else {
-        cout << "FAIL CHI-SQUARE" << endl;
+        cout << "FAILED" << endl;
     }
     // Test của MSSV: 25110021 , Tên: Trần Trương Trung Hiếu đã handtrace trong phần teachback của báo cáo tuần 1
 
