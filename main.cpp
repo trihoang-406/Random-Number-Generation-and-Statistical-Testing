@@ -221,6 +221,16 @@ int main () {
         assert(chi2_lcg <= crit);
         assert(chi2_mt  <= crit);
     }
-    cout << "\n=== TAT CA TEST TV2 (MSSV 25110021) PASS ===\n";
-    return 0;
+    // Bộ tham số RANDU 
+    int bucketsRANDU = 16;
+    vector<uint64_t> lcgdataRANDU = generateLCG(1,10000,4,2,16);
+    double resultRANDU = chiSquareTest(lcgdataRANDU,16,bucketsRANDU);
+    double resultSerialPairsRANDU = serialPairsTest(lcgdataRANDU,16,4);  
+    double critRANDU = getCriticalValue(bucketsRANDU - 1);
+    double critSerialRANDU = getCriticalValue(4*4 - 1);
+    if (resultRANDU <= critRANDU && resultRANDU > -1 && resultSerialPairsRANDU <= critSerialRANDU && resultSerialPairsRANDU > -1) {
+        cout << "RANDU TEST PASSED" << endl;
+    } else {
+        cout << "RANDU TEST FAILED" << endl;
+    }
 }
